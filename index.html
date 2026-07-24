@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthSync — Grow Skills That Matter</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{brand:{50:'#F0FDFA',100:'#CCFBF1',200:'#99F6E4',300:'#5EEAD4',400:'#2DD4BF',500:'#14B8A6',600:'#0D9488',700:'#0F766E',800:'#115E59',900:'#134E4A'},warm:{300:'#FDBA74',400:'#FB923C',500:'#F97316',600:'#EA580C'},surface:{50:'#FAFAF8',100:'#F5F5F0',200:'#ECECEA',300:'#E0E0DC'}},fontFamily:{display:['Space Grotesk','sans-serif'],body:['DM Sans','sans-serif']}}}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#FAFAF8;--fg:#111111;--muted:#777777;--accent:#0F766E;--accent-light:#F0FDFA;--warm:#EA580C;--card:#FFFFFF;--border:#E5E5E5}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5,h6{font-family:'Space Grotesk',sans-serif}
+#main-content{transition:opacity .3s ease,transform .3s ease}
+.page-exit{opacity:0;transform:translateY(8px)}
+.page-enter{opacity:1;transform:translateY(0)}
+
+/* Scroll animations */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* Hero blobs */
+.hero-blob{position:absolute;border-radius:50%;filter:blur(100px);opacity:.12;pointer-events:none}
+@keyframes blobFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.05)}66%{transform:translate(-20px,15px) scale(.95)}}
+.hero-blob{animation:blobFloat 20s ease-in-out infinite}
+
+/* Navbar */
+.navbar{transition:background .3s ease,box-shadow .3s ease,backdrop-filter .3s ease}
+.navbar.scrolled{background:rgba(250,250,248,.85);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--border)}
+
+/* Cards */
+.g-card{background:var(--card);border:1px solid var(--border);border-radius:16px;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,border-color .35s ease}
+.g-card:hover{transform:translateY(-3px);box-shadow:0 12px 40px -12px rgba(0,0,0,.08);border-color:#ccc}
+
+/* Buttons */
+.btn-primary{background:var(--accent);color:#fff;padding:12px 28px;border-radius:10px;font-weight:600;font-family:'Space Grotesk',sans-serif;border:none;cursor:pointer;transition:all .25s ease;font-size:15px}
+.btn-primary:hover{background:#115E59;transform:translateY(-1px);box-shadow:0 6px 20px -4px rgba(15,118,110,.35)}
+.btn-warm{background:var(--warm);color:#fff;padding:12px 28px;border-radius:10px;font-weight:600;font-family:'Space Grotesk',sans-serif;border:none;cursor:pointer;transition:all .25s ease;font-size:15px}
+.btn-warm:hover{background:#C2410C;transform:translateY(-1px);box-shadow:0 6px 20px -4px rgba(234,88,12,.35)}
+.btn-outline{background:transparent;color:var(--fg);padding:12px 28px;border-radius:10px;font-weight:600;font-family:'Space Grotesk',sans-serif;border:1.5px solid var(--border);cursor:pointer;transition:all .25s ease;font-size:15px}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.btn-ghost{background:transparent;color:var(--muted);padding:8px 16px;border-radius:8px;font-weight:500;border:none;cursor:pointer;transition:all .2s ease;font-size:14px}
+.btn-ghost:hover{color:var(--fg);background:rgba(0,0,0,.04)}
+.btn-ghost.active{color:var(--accent);background:var(--accent-light);font-weight:600}
+
+/* Momentum badge */
+.momentum-up{background:#ECFDF5;color:#059669}
+.momentum-hot{background:#FFF7ED;color:#EA580C}
+.momentum-stable{background:#F5F5F0;color:#777}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-box{background:#fff;border-radius:20px;padding:40px;width:100%;max-width:420px;margin:16px;transform:translateY(20px) scale(.97);transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 25px 60px -12px rgba(0,0,0,.15)}
+.modal-overlay.open .modal-box{transform:translateY(0) scale(1)}
+
+/* Form inputs */
+.g-input{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;font-family:'DM Sans',sans-serif;font-size:15px;transition:border-color .2s ease,box-shadow .2s ease;background:var(--bg);outline:none}
+.g-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.1)}
+.g-input::placeholder{color:#aaa}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--fg);color:#fff;padding:14px 24px;border-radius:12px;font-size:14px;font-weight:500;z-index:200;transform:translateY(20px);opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);pointer-events:none;max-width:360px}
+.toast.show{transform:translateY(0);opacity:1;pointer-events:auto}
+
+/* Stat counter */
+@keyframes countPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+
+/* Radar chart container */
+.chart-container{position:relative;width:100%;max-width:480px;margin:0 auto}
+
+/* Mobile menu */
+.mobile-menu{position:fixed;inset:0;background:rgba(250,250,248,.98);backdrop-filter:blur(12px);z-index:90;transform:translateX(100%);transition:transform .4s cubic-bezier(.22,1,.36,1);padding:80px 32px 32px}
+.mobile-menu.open{transform:translateX(0)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#aaa}
+
+/* Pulse dot */
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:#059669;animation:pulse 2s ease-in-out infinite}
+
+/* Subtle grid pattern */
+.grid-pattern{background-image:linear-gradient(rgba(0,0,0,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.02) 1px,transparent 1px);background-size:60px 60px}
+
+@media(prefers-reduced-motion:reduce){
+.reveal{opacity:1;transform:none;transition:none}
+.hero-blob{animation:none}
+.g-card{transition:none}
+.btn-primary,.btn-warm,.btn-outline{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar fixed top-0 left-0 right-0 z-50" id="navbar">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="#" onclick="navigate('landing');return false" class="font-display font-bold text-xl tracking-tight flex items-center gap-2">
+      <span class="w-8 h-8 rounded-lg bg-brand-700 flex items-center justify-center text-white text-sm"><i class="fa-solid fa-arrow-trend-up"></i></span>
+      GrowthSync
+    </a>
+    <div id="nav-links-desktop" class="hidden md:flex items-center gap-1"></div>
+    <div id="nav-actions-desktop" class="hidden md:flex items-center gap-3"></div>
+    <button class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg hover:bg-black/5 transition" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+      <i class="fa-solid fa-bars text-lg" id="menu-icon"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <div id="mobile-menu-content" class="flex flex-col gap-2"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Main Content -->
+<main id="main-content" class="pt-16 min-h-screen"></main>
+
+<script>
+// ===================== DATA =====================
+const SKILLS = [
+  {id:1,name:'React',category:'Frontend',icon:'fa-brands fa-react',color:'#61DAFB'},
+  {id:2,name:'Docker',category:'DevOps',icon:'fa-brands fa-docker',color:'#2496ED'},
+  {id:3,name:'Node.js',category:'Backend',icon:'fa-brands fa-node-js',color:'#339933'},
+  {id:4,name:'Python',category:'Backend',icon:'fa-brands fa-python',color:'#3776AB'},
+  {id:5,name:'TypeScript',category:'Frontend',icon:'fa-solid fa-code',color:'#3178C6'},
+  {id:6,name:'PostgreSQL',category:'Database',icon:'fa-solid fa-database',color:'#4169E1'},
+  {id:7,name:'AWS',category:'Cloud',icon:'fa-brands fa-aws',color:'#FF9900'},
+  {id:8,name:'GraphQL',category:'API',icon:'fa-solid fa-diagram-project',color:'#E10098'},
+  {id:9,name:'Kubernetes',category:'DevOps',icon:'fa-solid fa-dharmachakra',color:'#326CE5'},
+  {id:10,name:'Redis',category:'Database',icon:'fa-solid fa-bolt',color:'#DC382D'},
+  {id:11,name:'Go',category:'Backend',icon:'fa-brands fa-golang',color:'#00ADD8'},
+  {id:12,name:'Rust',category:'Backend',icon:'fa-solid fa-gear',color:'#CE422B'},
+  {id:13,name:'Next.js',category:'Frontend',icon:'fa-solid fa-n',color:'#000000'},
+  {id:14,name:'Terraform',category:'DevOps',icon:'fa-solid fa-cubes',color:'#7B42BC'},
+  {id:15,name:'MongoDB',category:'Database',icon:'fa-solid fa-leaf',color:'#47A248'},
+  {id:16,name:'Tailwind CSS',category:'Frontend',icon:'fa-solid fa-wind',color:'#06B6D4'}
+];
+
+const CATEGORIES = ['All','Frontend','Backend','DevOps','Database','Cloud','API'];
+
+const RECOMMENDATIONS = [
+  {skill:SKILLS[0],score:94,momentum:18,reason:'65% goal match, 20% trending, 15% gap fill',jobMention:34},
+  {skill:SKILLS[4],score:91,momentum:24,reason:'55% goal match, 30% trending, 15% gap fill',jobMention:41},
+  {skill:SKILLS[1],score:87,momentum:12,reason:'40% goal match, 10% trending, 50% gap fill',jobMention:52},
+  {skill:SKILLS[11],score:85,momentum:42,reason:'20% goal match, 55% trending, 25% gap fill',jobMention:18},
+  {skill:SKILLS[5],score:82,momentum:8,reason:'35% goal match, 5% trending, 60% gap fill',jobMention:47},
+  {skill:SKILLS[8],score:78,momentum:15,reason:'30% goal match, 15% trending, 55% gap fill',jobMention:38},
+  {skill:SKILLS[6],score:75,momentum:6,reason:'25% goal match, 5% trending, 70% gap fill',jobMention:62},
+  {skill:SKILLS[7],score:72,momentum:10,reason:'20% goal match, 10% trending, 70% gap fill',jobMention:22},
+  {skill:SKILLS[10],score:70,momentum:31,reason:'15% goal match, 45% trending, 40% gap fill',jobMention:29},
+  {skill:SKILLS[2],score:68,momentum:-3,reason:'45% goal match, 0% trending, 55% gap fill',jobMention:44},
+  {skill:SKILLS[9],score:65,momentum:5,reason:'20% goal match, 8% trending, 72% gap fill',jobMention:31},
+  {skill:SKILLS[12],score:63,momentum:20,reason:'30% goal match, 25% trending, 45% gap fill',jobMention:27}
+];
+
+const TRENDING = [
+  {skill:SKILLS[11],momentum:42,articles:156,repos:89,change:'+42%'},
+  {skill:SKILLS[4],momentum:24,articles:203,repos:142,change:'+24%'},
+  {skill:SKILLS[10],momentum:31,articles:134,repos:76,change:'+31%'},
+  {skill:SKILLS[0],momentum:18,articles:312,repos:198,change:'+18%'},
+  {skill:SKILLS[12],momentum:20,articles:178,repos:134,change:'+20%'},
+  {skill:SKILLS[15],momentum:16,articles:145,repos:87,change:'+16%'},
+  {skill:SKILLS[8],momentum:15,articles:98,repos:62,change:'+15%'},
+  {skill:SKILLS[13],momentum:11,articles:67,repos:45,change:'+11%'},
+  {skill:SKILLS[7],momentum:10,articles:89,repos:53,change:'+10%'},
+  {skill:SKILLS[9],momentum:5,articles:54,repos:31,change:'+5%'}
+];
+
+const ROLES = [
+  {id:1,name:'Backend Developer',icon:'fa-solid fa-server',
+   skills:[{skill:SKILLS[2],required:8,weight:1},{skill:SKILLS[5],required:7,weight:.9},{skill:SKILLS[1],required:7,weight:.85},{skill:SKILLS[6],required:6,weight:.8},{skill:SKILLS[7],required:5,weight:.7},{skill:SKILLS[8],required:6,weight:.75},{skill:SKILLS[9],required:5,weight:.6},{skill:SKILLS[3],required:7,weight:.85}]},
+  {id:2,name:'Full Stack Developer',icon:'fa-solid fa-layer-group',
+   skills:[{skill:SKILLS[0],required:7,weight:.9},{skill:SKILLS[4],required:7,weight:.9},{skill:SKILLS[2],required:7,weight:.85},{skill:SKILLS[5],required:6,weight:.8},{skill:SKILLS[1],required:5,weight:.7},{skill:SKILLS[12],required:6,weight:.75},{skill:SKILLS[15],required:5,weight:.6},{skill:SKILLS[7],required:5,weight:.65}]},
+  {id:3,name:'DevOps Engineer',icon:'fa-solid fa-cloud',
+   skills:[{skill:SKILLS[1],required:9,weight:1},{skill:SKILLS[8],required:8,weight:.95},{skill:SKILLS[6],required:8,weight:.9},{skill:SKILLS[13],required:7,weight:.85},{skill:SKILLS[14],required:5,weight:.7},{skill:SKILLS[9],required:6,weight:.75},{skill:SKILLS[10],required:5,weight:.65},{skill:SKILLS[2],required:5,weight:.6}]}
+];
+
+const USER_SKILLS = {
+  1:5, 4:6, 2:3, 5:4, 15:3, 0:4, 12:2
+};
+
+const ADMIN_STATUS = [
+  {name:'Dev.to',icon:'fa-brands fa-dev',lastRun:'12 min ago',items:47,status:'healthy',errors:0},
+  {name:'Hacker News',icon:'fa-brands fa-hacker-news',lastRun:'8 min ago',items:32,status:'healthy',errors:0},
+  {name:'GitHub Trending',icon:'fa-brands fa-github',lastRun:'45 min ago',items:128,status:'healthy',errors:2},
+  {name:'Adzuna Jobs',icon:'fa-solid fa-briefcase',lastRun:'6 hours ago',items:1840,status:'healthy',errors:0}
+];
+
+const CTR_DATA = {
+  labels:['Week 1','Week 2','Week 3','Week 4','Week 5','Week 6','Week 7','Week 8','Week 9','Week 10','Week 11','Week 12'],
+  values:[12.3,14.1,13.8,16.2,17.5,18.1,19.8,21.2,22.0,23.5,24.1,25.8]
+};
+
+// ===================== STATE =====================
+const state = {
+  page: 'landing',
+  auth: false,
+  user: {name:'Alex Chen',email:'alex@example.com'},
+  filter: 'All',
+  selectedRole: ROLES[0],
+  mobileMenu: false,
+  modal: null,
+  goals: [
+    {skill:SKILLS[0],target:8,date:'2025-09-01'},
+    {skill:SKILLS[4],target:7,date:'2025-08-15'},
+    {skill:SKILLS[1],target:7,date:'2025-10-01'}
+  ]
+};
+
+// ===================== UTILS =====================
+let radarChart = null, ctrChart = null;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function momentumClass(m) {
+  if (m >= 20) return 'momentum-hot';
+  if (m > 0) return 'momentum-up';
+  return 'momentum-stable';
+}
+
+function momentumIcon(m) {
+  if (m > 0) return 'fa-arrow-up';
+  if (m < 0) return 'fa-arrow-down';
+  return 'fa-minus';
+}
+
+// ===================== NAVBAR =====================
+function renderNavbar() {
+  const links = document.getElementById('nav-links-desktop');
+  const actions = document.getElementById('nav-actions-desktop');
+  const mobile = document.getElementById('mobile-menu-content');
+
+  if (state.auth) {
+    links.innerHTML = `
+      <button class="btn-ghost ${state.page==='dashboard'?'active':''}" onclick="navigate('dashboard')">Dashboard</button>
+      <button class="btn-ghost ${state.page==='goals'?'active':''}" onclick="navigate('goals')">Goals</button>
+      <button class="btn-ghost ${state.page==='trends'?'active':''}" onclick="navigate('trends')">Trends</button>
+      <button class="btn-ghost ${state.page==='gap-analysis'?'active':''}" onclick="navigate('gap-analysis')">Gap Analysis</button>
+      <button class="btn-ghost ${state.page==='admin'?'active':''}" onclick="navigate('admin')">Admin</button>`;
+    actions.innerHTML = `
+      <span class="text-sm text-gray-500 hidden lg:inline">Hi, ${state.user.name.split(' ')[0]}</span>
+      <button class="btn-ghost text-sm" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Logout</button>`;
+    mobile.innerHTML = `
+      <button class="text-left text-lg font-display font-medium py-3 px-4 rounded-xl hover:bg-black/5 transition ${state.page==='dashboard'?'text-brand-700':'text-gray-700'}" onclick="navigate('dashboard');toggleMobileMenu()">Dashboard</button>
+      <button class="text-left text-lg font-display font-medium py-3 px-4 rounded-xl hover:bg-black/5 transition ${state.page==='goals'?'text-brand-700':'text-gray-700'}" onclick="navigate('goals');toggleMobileMenu()">Goals</button>
+      <button class="text-left text-lg font-display font-medium py-3 px-4 rounded-xl hover:bg-black/5 transition ${state.page==='trends'?'text-brand-700':'text-gray-700'}" onclick="navigate('trends');toggleMobileMenu()">Trends</button>
+      <button class="text-left text-lg font-display font-medium py-3 px-4 rounded-xl hover:bg-black/5 transition ${state.page==='gap-analysis'?'text-brand-700':'text-gray-700'}" onclick="navigate('gap-analysis');toggleMobileMenu()">Gap Analysis</button>
+      <button class="text-left text-lg font-display font-medium py-3 px-4 rounded-xl hover:bg-black/5 transition ${state.page==='admin'?'text-brand-700':'text-gray-700'}" onclick="navigate('admin');toggleMobileMenu()">Admin</button>
+      <hr class="my-3 border-gray-200">
+      <button class="text-left text-lg font-display font-medium py-3 px-4 rounded-xl hover:bg-black/5 text-gray-500" onclick="logout();toggleMobileMenu()">Logout</button>`;
+  } else {
+    links.innerHTML = '';
+    actions.innerHTML = `
+      <button class="btn-ghost" onclick="openModal('login')">Log in</button>
+      <button class="btn-primary text-sm" onclick="openModal('register')">Get Started</button>`;
+    mobile.innerHTML = `
+      <button class="text-left text-lg font-display font-medium py-3 px-4 rounded-xl hover:bg-black/5 text-gray-700" onclick="openModal('login');toggleMobileMenu()">Log in</button>
+      <button class="text-left text-lg font-display font-medium py-3 px-4 rounded-xl hover:bg-black/5 text-brand-700" onclick="openModal('register');toggleMobileMenu()">Get Started</button>`;
+  }
+}
+
+function toggleMobileMenu() {
+  state.mobileMenu = !state.mobileMenu;
+  document.getElementById('mobile-menu').classList.toggle('open', state.mobileMenu);
+  const icon = document.getElementById('menu-icon');
+  icon.className = state.mobileMenu ? 'fa-solid fa-xmark text-lg' : 'fa-solid fa-bars text-lg';
+}
+
+// Navbar scroll effect
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ===================== MODAL =====================
+function openModal(type) {
+  state.modal = type;
+  const box = document.getElementById('modal-box');
+  if (type === 'login') {
+    box.innerHTML = `
+      <h2 class="font-display font-bold text-2xl mb-1">Welcome back</h2>
+      <p class="text-gray-500 text-sm mb-6">Log in to your GrowthSync account</p>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div><label class="block text-sm font-medium mb-1.5">Email</label><input type="email" class="g-input" placeholder="alex@example.com" id="login-email" required></div>
+        <div><label class="block text-sm font-medium mb-1.5">Password</label><input type="password" class="g-input" placeholder="Enter your password" id="login-pass" required></div>
+        <button type="submit" class="btn-primary w-full mt-2">Log in</button>
+      </form>
+      <p class="text-center text-sm text-gray-500 mt-5">Don't have an account? <button class="text-brand-700 font-medium hover:underline" onclick="openModal('register')">Sign up</button></p>`;
+  } else {
+    box.innerHTML = `
+      <h2 class="font-display font-bold text-2xl mb-1">Create your account</h2>
+      <p class="text-gray-500 text-sm mb-6">Start growing skills that actually matter</p>
+      <form onsubmit="handleRegister(event)" class="space-y-4">
+        <div><label class="block text-sm font-medium mb-1.5">Full name</label><input type="text" class="g-input" placeholder="Alex Chen" id="reg-name" required></div>
+        <div><label class="block text-sm font-medium mb-1.5">Email</label><input type="email" class="g-input" placeholder="alex@example.com" id="reg-email" required></div>
+        <div><label class="block text-sm font-medium mb-1.5">Password</label><input type="password" class="g-input" placeholder="Min 8 characters" id="reg-pass" minlength="8" required></div>
+        <button type="submit" class="btn-warm w-full mt-2">Create account</button>
+      </form>
+      <p class="text-center text-sm text-gray-500 mt-5">Already have an account? <button class="text-brand-700 font-medium hover:underline" onclick="openModal('login')">Log in</button></p>`;
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  state.modal = null;
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value;
+  state.user.email = email;
+  state.auth = true;
+  closeModal();
+  navigate('dashboard');
+  toast('Welcome back!');
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById('reg-name').value;
+  state.user.name = name;
+  state.auth = true;
+  closeModal();
+  navigate('dashboard');
+  toast('Account created! Let\'s set up your goals.');
+}
+
+function logout() {
+  state.auth = false;
+  state.page = 'landing';
+  renderNavbar();
+  navigate('landing');
+  toast('Logged out successfully');
+}
+
+// ===================== COMPONENTS =====================
+function MomentumBadge({momentum}) {
+  const cls = momentumClass(momentum);
+  const icon = momentumIcon(momentum);
+  const sign = momentum > 0 ? '+' : '';
+  return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${cls}"><i class="fa-solid ${icon} text-[10px]"></i>${sign}${momentum}%</span>`;
+}
+
+function RecommendationReason({reason}) {
+  return `<p class="text-xs text-gray-400 mt-2 leading-relaxed"><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>${reason}</p>`;
+}
+
+function JobMarketBadge({pct}) {
+  return `<span class="inline-flex items-center gap-1 text-xs text-gray-400"><i class="fa-solid fa-briefcase text-[10px]"></i>${pct}% of job postings</span>`;
+}
+
+function SkillCard(rec) {
+  const s = rec.skill;
+  return `<div class="g-card p-5 flex flex-col">
+    <div class="flex items-start justify-between mb-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:${s.color}15;color:${s.color}"><i class="${s.icon}"></i></div>
+        <div><h4 class="font-display font-semibold text-sm">${s.name}</h4><span class="text-xs text-gray-400">${s.category}</span></div>
+      </div>
+      ${MomentumBadge({momentum:rec.momentum})}
+    </div>
+    <div class="flex-1">
+      <div class="flex items-center justify-between text-xs mb-1.5"><span class="text-gray-500">Match Score</span><span class="font-semibold text-brand-700">${rec.score}%</span></div>
+      <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full bg-brand-600 transition-all duration-700" style="width:${rec.score}%"></div></div>
+      ${RecommendationReason({reason:rec.reason})}
+      <div class="mt-2">${JobMarketBadge({pct:rec.jobMention})}</div>
+    </div>
+    <div class="flex gap-2 mt-4 pt-3 border-t border-gray-100">
+      <button class="btn-ghost text-xs flex-1" onclick="toast('Opening learning resources for ${s.name}...')"><i class="fa-solid fa-book-open mr-1"></i>Learn</button>
+      <button class="btn-ghost text-xs flex-1" onclick="toast('${s.name} dismissed')"><i class="fa-solid fa-xmark mr-1"></i>Dismiss</button>
+    </div>
+  </div>`;
+}
+
+// ===================== PAGES =====================
+function renderLanding() {
+  return `
+  <!-- Hero -->
+  <section class="relative overflow-hidden grid-pattern">
+    <div class="hero-blob w-[500px] h-[500px] bg-brand-400 -top-40 -right-40" style="animation-delay:-5s"></div>
+    <div class="hero-blob w-[400px] h-[400px] bg-warm-400 bottom-0 -left-32" style="animation-delay:-12s"></div>
+    <div class="hero-blob w-[300px] h-[300px] bg-brand-300 top-1/2 left-1/2" style="animation-delay:-8s"></div>
+    <div class="max-w-6xl mx-auto px-6 pt-24 pb-20 md:pt-36 md:pb-32 relative z-10">
+      <div class="max-w-3xl mx-auto text-center">
+        <div class="reveal inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-sm font-medium mb-8">
+          <span class="pulse-dot"></span> Self-improving recommendation engine
+        </div>
+        <h1 class="reveal reveal-delay-1 font-display font-bold text-4xl md:text-6xl lg:text-7xl leading-[1.08] tracking-tight mb-6">
+          Grow skills that<br><span class="text-brand-700">actually matter</span>
+        </h1>
+        <p class="reveal reveal-delay-2 text-lg md:text-xl text-gray-500 leading-relaxed max-w-xl mx-auto mb-10">
+          GrowthSync analyzes real job markets and developer trends to recommend exactly what to learn next — and why.
+        </p>
+        <div class="reveal reveal-delay-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button class="btn-warm px-8 py-3.5 text-base" onclick="openModal('register')">Get Started Free</button>
+          <button class="btn-outline px-8 py-3.5 text-base" onclick="document.getElementById('how-it-works').scrollIntoView({behavior:'smooth'})">See How It Works</button>
+        </div>
+      </div>
+      <!-- Stats -->
+      <div class="reveal reveal-delay-4 grid grid-cols-3 gap-8 max-w-lg mx-auto mt-16 md:mt-24">
+        <div class="text-center"><div class="font-display font-bold text-2xl md:text-3xl" data-count="12400">0</div><div class="text-xs text-gray-400 mt-1">Skills Tracked</div></div>
+        <div class="text-center"><div class="font-display font-bold text-2xl md:text-3xl" data-count="340">0</div><div class="text-xs text-gray-400 mt-1">Job Sources</div></div>
+        <div class="text-center"><div class="font-display font-bold text-2xl md:text-3xl" data-count="25">0</div><div class="text-xs text-gray-400 mt-1">Avg. CTR %</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="py-20 md:py-32">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <p class="reveal text-brand-700 font-medium text-sm tracking-wide uppercase mb-3">Why GrowthSync</p>
+        <h2 class="reveal reveal-delay-1 font-display font-bold text-3xl md:text-5xl tracking-tight">Not another course platform</h2>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        ${[
+          {icon:'fa-solid fa-bullseye',title:'Goal-Aligned Recommendations',desc:'Set your target role and we personalize every suggestion based on what you actually need to get there — not generic "top 10" lists.'},
+          {icon:'fa-solid fa-chart-line',title:'Real Job Market Data',desc:'We ingest thousands of real job postings daily via Adzuna. Every skill recommendation shows exactly how often it appears in real job requirements.'},
+          {icon:'fa-solid fa-fire-flame-curved',title:'Trend Momentum Scoring',desc:'Our custom momentum formula tracks week-over-week changes across Dev.to, Hacker News, and GitHub Trending — so you catch skills before they peak.'},
+          {icon:'fa-solid fa-rotate',title:'Self-Improving Engine',desc:'Every click, view, and completion feeds back into the system. The CTR evaluator proves your recommendations get better over time — we show you the data.'}
+        ].map((f,i) => `
+          <div class="reveal reveal-delay-${i%4+1} g-card p-8">
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 flex items-center justify-center text-brand-700 text-xl mb-5"><i class="${f.icon}"></i></div>
+            <h3 class="font-display font-semibold text-lg mb-2">${f.title}</h3>
+            <p class="text-gray-500 text-sm leading-relaxed">${f.desc}</p>
+          </div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="py-20 md:py-32 bg-white" id="how-it-works">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-16">
+        <p class="reveal text-brand-700 font-medium text-sm tracking-wide uppercase mb-3">How it works</p>
+        <h2 class="reveal reveal-delay-1 font-display font-bold text-3xl md:text-5xl tracking-tight">Three steps to clarity</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-8">
+        ${[
+          {step:'01',title:'Set your target role',desc:'Choose where you want to be — Backend Developer, Full Stack, DevOps. This becomes the lens for every recommendation.'},
+          {step:'02',title:'Get personalized picks',desc:'Our engine blends goal match, skill gaps, and market momentum into a scored, explained feed of what to learn next.'},
+          {step:'03',title:'Track your growth',desc:'Visualize your progress against your target role with radar charts. The system learns from your actions and improves continuously.'}
+        ].map((s,i) => `
+          <div class="reveal reveal-delay-${i+1} text-center md:text-left">
+            <span class="font-display font-bold text-5xl text-brand-100">${s.step}</span>
+            <h3 class="font-display font-semibold text-lg mt-3 mb-2">${s.title}</h3>
+            <p class="text-gray-500 text-sm leading-relaxed">${s.desc}</p>
+          </div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- Trending Preview -->
+  <section class="py-20 md:py-32">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="flex items-end justify-between mb-12">
+        <div>
+          <p class="reveal text-brand-700 font-medium text-sm tracking-wide uppercase mb-3">Live signals</p>
+          <h2 class="reveal reveal-delay-1 font-display font-bold text-3xl md:text-4xl tracking-tight">Trending this week</h2>
+        </div>
+        <button class="reveal reveal-delay-2 btn-outline text-sm hidden md:inline-flex" onclick="state.auth?navigate('trends'):openModal('register')">View all trends</button>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        ${TRENDING.slice(0,5).map((t,i) => `
+          <div class="reveal reveal-delay-${i+1} g-card p-5 text-center">
+            <div class="w-12 h-12 rounded-2xl mx-auto mb-3 flex items-center justify-center text-xl" style="background:${t.skill.color}15;color:${t.skill.color}"><i class="${t.skill.icon}"></i></div>
+            <h4 class="font-display font-semibold text-sm mb-1">${t.skill.name}</h4>
+            ${MomentumBadge({momentum:t.momentum})}
+            <div class="text-xs text-gray-400 mt-2">${t.articles} articles</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-20 md:py-32 bg-brand-800 text-white relative overflow-hidden">
+    <div class="hero-blob w-[400px] h-[400px] bg-brand-500 -top-20 -right-20 opacity-20"></div>
+    <div class="hero-blob w-[300px] h-[300px] bg-warm-500 bottom-0 left-10 opacity-10" style="animation-delay:-7s"></div>
+    <div class="max-w-6xl mx-auto px-6 text-center relative z-10">
+      <h2 class="reveal font-display font-bold text-3xl md:text-5xl tracking-tight mb-5">Ready to grow with purpose?</h2>
+      <p class="reveal reveal-delay-1 text-brand-200 text-lg max-w-lg mx-auto mb-10">Stop guessing what to learn. Let real data and intelligent scoring guide your next move.</p>
+      <button class="reveal reveal-delay-2 btn-warm px-10 py-4 text-base" onclick="openModal('register')">Start for free</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 border-t border-gray-200">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2 font-display font-bold text-sm text-gray-500">
+        <span class="w-6 h-6 rounded-md bg-brand-700 flex items-center justify-center text-white text-xs"><i class="fa-solid fa-arrow-trend-up"></i></span>
+        GrowthSync
+      </div>
+      <div class="flex items-center gap-6 text-sm text-gray-400">
+        <span>Built for the CEP report</span>
+        <span class="w-1 h-1 rounded-full bg-gray-300"></span>
+        <span>2025</span>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function renderDashboard() {
+  const filtered = state.filter === 'All' ? RECOMMENDATIONS : RECOMMENDATIONS.filter(r => r.skill.category === state.filter);
+  return `
+  <section class="py-8 md:py-12">
+    <div class="max-w-6xl mx-auto px-6">
+      <!-- Header -->
+      <div class="mb-8">
+        <h1 class="reveal font-display font-bold text-2xl md:text-3xl tracking-tight">Good morning, ${state.user.name.split(' ')[0]}</h1>
+        <p class="reveal reveal-delay-1 text-gray-500 mt-1">Here's what you should focus on next, based on your goals and market signals.</p>
+      </div>
+      <!-- Filters -->
+      <div class="reveal reveal-delay-2 flex flex-wrap gap-2 mb-8">
+        ${CATEGORIES.map(c => `<button class="btn-ghost text-sm ${state.filter===c?'active':''}" onclick="state.filter='${c}';navigate('dashboard')">${c}</button>`).join('')}
+      </div>
+      <!-- Grid -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        ${filtered.map(r => `<div class="reveal">${SkillCard(r)}</div>`).join('')}
+      </div>
+      ${filtered.length===0?'<div class="text-center py-20 text-gray-400"><i class="fa-solid fa-filter-circle-xmark text-3xl mb-3"></i><p>No recommendations for this category yet.</p></div>':''}
+    </div>
+  </section>`;
+}
+
+function renderGoals() {
+  return `
+  <section class="py-8 md:py-12">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <h1 class="reveal font-display font-bold text-2xl md:text-3xl tracking-tight">Your Goals</h1>
+        <p class="reveal reveal-delay-1 text-gray-500 mt-1">Set your target role and skill goals — this is the main input that personalizes everything.</p>
+      </div>
+
+      <!-- Target Role -->
+      <div class="reveal reveal-delay-2 mb-10">
+        <h2 class="font-display font-semibold text-lg mb-4">Target Role</h2>
+        <div class="grid sm:grid-cols-3 gap-4">
+          ${ROLES.map(r => `
+            <button class="g-card p-5 text-left ${state.selectedRole.id===r.id?'border-brand-600 border-2 bg-brand-50/50':''}" onclick="selectRole(${r.id})">
+              <div class="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center text-brand-700 mb-3"><i class="${r.icon}"></i></div>
+              <h3 class="font-display font-semibold text-sm">${r.name}</h3>
+              <p class="text-xs text-gray-400 mt-1">${r.skills.length} required skills</p>
+              ${state.selectedRole.id===r.id?'<span class="inline-flex items-center gap-1 text-xs text-brand-700 font-medium mt-2"><i class="fa-solid fa-check text-[10px]"></i>Selected</span>':''}
+            </button>`).join('')}
+        </div>
+      </div>
+
+      <!-- Current Goals -->
+      <div class="reveal reveal-delay-3 mb-10">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display font-semibold text-lg">Skill Goals</h2>
+          <button class="btn-primary text-sm py-2 px-4" onclick="openAddGoal()"><i class="fa-solid fa-plus mr-1"></i>Add Goal</button>
+        </div>
+        <div class="space-y-3" id="goals-list">
+          ${state.goals.map((g,i) => `
+            <div class="g-card p-4 flex items-center gap-4">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background:${g.skill.color}15;color:${g.skill.color}"><i class="${g.skill.icon}"></i></div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2"><h4 class="font-display font-semibold text-sm">${g.skill.name}</h4><span class="text-xs text-gray-400">${g.skill.category}</span></div>
+                <div class="flex items-center gap-4 mt-1">
+                  <span class="text-xs text-gray-400">Target: Level ${g.target}/10</span>
+                  <span class="text-xs text-gray-400">By ${new Date(g.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
+                </div>
+              </div>
+              <button class="btn-ghost text-xs text-red-400 hover:text-red-600" onclick="removeGoal(${i})"><i class="fa-solid fa-trash-can"></i></button>
+            </div>`).join('')}
+          ${state.goals.length===0?'<p class="text-gray-400 text-sm py-8 text-center">No goals set yet. Add your first skill goal above.</p>':''}
+        </div>
+      </div>
+
+      <!-- Skills for selected role -->
+      <div class="reveal reveal-delay-4">
+        <h2 class="font-display font-semibold text-lg mb-4">Required Skills for ${state.selectedRole.name}</h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${state.selectedRole.skills.map(rs => {
+            const current = USER_SKILLS[rs.skill.id] || 0;
+            const pct = Math.min(100, (current / rs.required) * 100);
+            return `<div class="g-card p-4">
+              <div class="flex items-center gap-2 mb-2">
+                <i class="${rs.skill.icon} text-sm" style="color:${rs.skill.color}"></i>
+                <span class="font-display font-semibold text-xs">${rs.skill.name}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-gray-400 mb-1"><span>You: ${current}</span><span>Need: ${rs.required}</span></div>
+              <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full ${pct>=100?'bg-green-500':pct>=60?'bg-brand-500':'bg-warm-500'}" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderTrends() {
+  return `
+  <section class="py-8 md:py-12">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <h1 class="reveal font-display font-bold text-2xl md:text-3xl tracking-tight">Trending Skills</h1>
+        <p class="reveal reveal-delay-1 text-gray-500 mt-1">Worldwide signals from Dev.to, Hacker News, and GitHub — independent of any single user.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        ${TRENDING.map((t,i) => `
+          <div class="reveal reveal-delay-${Math.min(i%3+1,4)} g-card p-6">
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-xl" style="background:${t.skill.color}15;color:${t.skill.color}"><i class="${t.skill.icon}"></i></div>
+                <div><h3 class="font-display font-semibold">${t.skill.name}</h3><span class="text-xs text-gray-400">${t.skill.category}</span></div>
+              </div>
+              ${MomentumBadge({momentum:t.momentum})}
+            </div>
+            <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-gray-100">
+              <div><div class="font-display font-bold text-lg">${t.articles}</div><div class="text-xs text-gray-400">Articles</div></div>
+              <div><div class="font-display font-bold text-lg">${t.repos}</div><div class="text-xs text-gray-400">Trending Repos</div></div>
+            </div>
+            <button class="btn-ghost text-xs w-full mt-4" onclick="toast('Viewing ${t.skill.name} resources...')"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>View Resources</button>
+          </div>`).join('')}
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderGapAnalysis() {
+  const role = state.selectedRole;
+  const labels = role.skills.map(rs => rs.skill.name);
+  const userData = role.skills.map(rs => USER_SKILLS[rs.skill.id] || 0);
+  const requiredData = role.skills.map(rs => rs.required);
+
+  return `
+  <section class="py-8 md:py-12">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <h1 class="reveal font-display font-bold text-2xl md:text-3xl tracking-tight">Gap Analysis</h1>
+        <p class="reveal reveal-delay-1 text-gray-500 mt-1">Your current skills vs. ${role.name} requirements. Change your target role on the Goals page.</p>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-8">
+        <!-- Radar Chart -->
+        <div class="reveal reveal-delay-2 g-card p-6 md:p-8">
+          <h2 class="font-display font-semibold text-lg mb-6 text-center">${role.name} — Skill Radar</h2>
+          <div class="chart-container"><canvas id="radar-canvas"></canvas></div>
+        </div>
+        <!-- Gap Details -->
+        <div class="reveal reveal-delay-3 space-y-3">
+          <h2 class="font-display font-semibold text-lg mb-4">Gap Breakdown</h2>
+          ${role.skills.map(rs => {
+            const current = USER_SKILLS[rs.skill.id] || 0;
+            const gap = rs.required - current;
+            const pct = Math.min(100, (current / rs.required) * 100);
+            const status = gap <= 0 ? 'Met' : gap <= 2 ? 'Close' : 'Gap';
+            const statusColor = gap <= 0 ? 'text-green-600 bg-green-50' : gap <= 2 ? 'text-amber-600 bg-amber-50' : 'text-red-600 bg-red-50';
+            return `<div class="g-card p-4 flex items-center gap-4">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center text-sm" style="background:${rs.skill.color}15;color:${rs.skill.color}"><i class="${rs.skill.icon}"></i></div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="font-display font-semibold text-sm">${rs.skill.name}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full font-medium ${statusColor}">${status}</span>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-gray-400">
+                  <span>Level ${current}</span>
+                  <div class="flex-1 h-1 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full ${gap<=0?'bg-green-500':gap<=2?'bg-amber-500':'bg-red-400'}" style="width:${pct}%"></div></div>
+                  <span>Need ${rs.required}</span>
+                </div>
+              </div>
+              <span class="font-display font-bold text-sm ${gap<=0?'text-green-600':'text-red-500'}">${gap<=0?'✓':'-'+gap}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderAdmin() {
+  return `
+  <section class="py-8 md:py-12">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="mb-10">
+        <h1 class="reveal font-display font-bold text-2xl md:text-3xl tracking-tight">Admin Dashboard</h1>
+        <p class="reveal reveal-delay-1 text-gray-500 mt-1">Ingestion job health and recommendation engine performance metrics.</p>
+      </div>
+
+      <!-- Ingestion Status -->
+      <div class="reveal reveal-delay-2 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        ${ADMIN_STATUS.map(s => `
+          <div class="g-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center text-gray-600"><i class="${s.icon}"></i></div>
+              <span class="flex items-center gap-1.5 text-xs font-medium text-green-600"><span class="w-2 h-2 rounded-full bg-green-500"></span>${s.status}</span>
+            </div>
+            <h3 class="font-display font-semibold text-sm">${s.name}</h3>
+            <div class="flex items-center justify-between mt-2 text-xs text-gray-400">
+              <span>Last: ${s.lastRun}</span>
+              <span>${s.items} items</span>
+            </div>
+            ${s.errors>0?`<p class="text-xs text-red-500 mt-1">${s.errors} errors</p>`:''}
+          </div>`).join('')}
+      </div>
+
+      <!-- CTR Chart -->
+      <div class="reveal reveal-delay-3 g-card p-6 md:p-8">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="font-display font-semibold text-lg">Click-Through Rate Over Time</h2>
+            <p class="text-xs text-gray-400 mt-1">Weekly CTR of recommendation feed — evidence of self-improvement</p>
+          </div>
+          <div class="text-right">
+            <div class="font-display font-bold text-2xl text-brand-700">25.8%</div>
+            <div class="text-xs text-gray-400">Current week</div>
+          </div>
+        </div>
+        <div style="height:300px"><canvas id="ctr-canvas"></canvas></div>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="reveal reveal-delay-4 grid sm:grid-cols-3 gap-4 mt-6">
+        <div class="g-card p-5 text-center">
+          <div class="font-display font-bold text-2xl text-brand-700">+109%</div>
+          <div class="text-xs text-gray-400 mt-1">CTR improvement over 12 weeks</div>
+        </div>
+        <div class="g-card p-5 text-center">
+          <div class="font-display font-bold text-2xl text-brand-700">2,047</div>
+          <div class="text-xs text-gray-400 mt-1">Total items ingested today</div>
+        </div>
+        <div class="g-card p-5 text-center">
+          <div class="font-display font-bold text-2xl text-green-600">99.8%</div>
+          <div class="text-xs text-gray-400 mt-1">Uptime (last 30 days)</div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+// ===================== ROUTER =====================
+function navigate(page) {
+  if (!state.auth && page !== 'landing') {
+    openModal('login');
+    return;
+  }
+  const main = document.getElementById('main-content');
+  main.classList.add('page-exit');
+  setTimeout(() => {
+    state.page = page;
+    let html = '';
+    switch(page) {
+      case 'landing': html = renderLanding(); break;
+      case 'dashboard': html = renderDashboard(); break;
+      case 'goals': html = renderGoals(); break;
+      case 'trends': html = renderTrends(); break;
+      case 'gap-analysis': html = renderGapAnalysis(); break;
+      case 'admin': html = renderAdmin(); break;
+      default: html = renderLanding();
+    }
+    main.innerHTML = html;
+    main.classList.remove('page-exit');
+    renderNavbar();
+    requestAnimationFrame(() => {
+      initScrollReveal();
+      initPageCharts(page);
+      if (page === 'landing') animateCounters();
+    });
+    window.scrollTo({top:0,behavior:'instant'});
+  }, 200);
+}
+
+// ===================== CHARTS =====================
+function initPageCharts(page) {
+  if (page === 'gap-analysis') initRadarChart();
+  if (page === 'admin') initCTRChart();
+}
+
+function initRadarChart() {
+  const canvas = document.getElementById('radar-canvas');
+  if (!canvas) return;
+  if (radarChart) radarChart.destroy();
+  const role = state.selectedRole;
+  radarChart = new Chart(canvas, {
+    type: 'radar',
+    data: {
+      labels: role.skills.map(rs => rs.skill.name),
+      datasets: [
+        {label:'Your Level',data:role.skills.map(rs=>USER_SKILLS[rs.skill.id]||0),backgroundColor:'rgba(15,118,110,0.15)',borderColor:'#0F766E',borderWidth:2,pointBackgroundColor:'#0F766E',pointRadius:4},
+        {label:'Required',data:role.skills.map(rs=>rs.required),backgroundColor:'rgba(234,88,12,0.08)',borderColor:'#EA580C',borderWidth:2,borderDash:[5,5],pointBackgroundColor:'#EA580C',pointRadius:3}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:true,scales:{r:{beginAtZero:true,max:10,ticks:{stepSize:2,font:{size:10,family:'DM Sans'},backdropColor:'transparent'},grid:{color:'rgba(0,0,0,0.06)'},pointLabels:{font:{size:11,family:'Space Grotesk',weight:'500'},color:'#555'}}},plugins:{legend:{position:'bottom',labels:{font:{size:12,family:'DM Sans'},padding:20,usePointStyle:true,pointStyle:'circle'}}}}
+  });
+}
+
+function initCTRChart() {
+  const canvas = document.getElementById('ctr-canvas');
+  if (!canvas) return;
+  if (ctrChart) ctrChart.destroy();
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0,0,0,300);
+  gradient.addColorStop(0,'rgba(15,118,110,0.15)');
+  gradient.addColorStop(1,'rgba(15,118,110,0)');
+  ctrChart = new Chart(canvas, {
+    type:'line',
+    data:{
+      labels:CTR_DATA.labels,
+      datasets:[{label:'CTR %',data:CTR_DATA.values,borderColor:'#0F766E',backgroundColor:gradient,borderWidth:2.5,fill:true,tension:.4,pointBackgroundColor:'#0F766E',pointBorderColor:'#fff',pointBorderWidth:2,pointRadius:4,pointHoverRadius:6}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false},ticks:{font:{size:11,family:'DM Sans'},color:'#999'}},y:{beginAtZero:true,max:30,grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:11,family:'DM Sans'},color:'#999',callback:v=>v+'%'}}},plugins:{legend:{display:false},tooltip:{backgroundColor:'#111',titleFont:{family:'Space Grotesk'},bodyFont:{family:'DM Sans'},padding:12,cornerRadius:8,displayColors:false,callbacks:{label:ctx=>`CTR: ${ctx.parsed.y}%`}}},interaction:{intersect:false,mode:'index'}}
+  });
+}
+
+// ===================== SCROLL REVEAL =====================
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }});
+  }, {threshold:0.1, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+// ===================== COUNTER ANIMATION =====================
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    const duration = 1800;
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const val = Math.round(eased * target);
+      el.textContent = val >= 1000 ? (val/1000).toFixed(1).replace(/\.0$/,'') + 'K+' : val + (target < 100 ? '%' : '+');
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+// ===================== GOAL HELPERS =====================
+function selectRole(id) {
+  state.selectedRole = ROLES.find(r => r.id === id);
+  navigate('goals');
+  toast(`Target role set to ${state.selectedRole.name}`);
+}
+
+function removeGoal(idx) {
+  const name = state.goals[idx].skill.name;
+  state.goals.splice(idx, 1);
+  navigate('goals');
+  toast(`${name} goal removed`);
+}
+
+function openAddGoal() {
+  const available = SKILLS.filter(s => !state.goals.find(g => g.skill.id === s.id));
+  const box = document.getElementById('modal-box');
+  box.innerHTML = `
+    <h2 class="font-display font-bold text-2xl mb-1">Add Skill Goal</h2>
+    <p class="text-gray-500 text-sm mb-6">Choose a skill and set your target proficiency level.</p>
+    <form onsubmit="handleAddGoal(event)" class="space-y-4">
+      <div><label class="block text-sm font-medium mb-1.5">Skill</label>
+        <select class="g-input" id="goal-skill" required>
+          <option value="">Select a skill...</option>
+          ${available.map(s => `<option value="${s.id}">${s.name} — ${s.category}</option>`).join('')}
+        </select>
+      </div>
+      <div><label class="block text-sm font-medium mb-1.5">Target Level (1-10)</label>
+        <input type="number" min="1" max="10" class="g-input" id="goal-level" value="7" required></div>
+      <div><label class="block text-sm font-medium mb-1.5">Target Date</label>
+        <input type="date" class="g-input" id="goal-date" required></div>
+      <button type="submit" class="btn-primary w-full mt-2">Add Goal</button>
+    </form>`;
+  document.getElementById('modal-overlay').classList.add('open');
+  // Set default date to 3 months from now
+  const d = new Date(); d.setMonth(d.getMonth() + 3);
+  document.getElementById('goal-date').value = d.toISOString().split('T')[0];
+}
+
+function handleAddGoal(e) {
+  e.preventDefault();
+  const skillId = parseInt(document.getElementById('goal-skill').value);
+  const level = parseInt(document.getElementById('goal-level').value);
+  const date = document.getElementById('goal-date').value;
+  const skill = SKILLS.find(s => s.id === skillId);
+  if (!skill) return;
+  state.goals.push({skill, target:level, date});
+  closeModal();
+  navigate('goals');
+  toast(`${skill.name} goal added`);
+}
+
+// ===================== KEYBOARD =====================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (state.modal) closeModal();
+    if (state.mobileMenu) toggleMobileMenu();
+  }
+});
+
+// ===================== INIT =====================
+renderNavbar();
+navigate('landing');
+</script>
+</body>
+</html>
